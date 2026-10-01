@@ -1,3 +1,5 @@
+
+
 package Shortner.UrlShortner.service;
 
 import Shortner.UrlShortner.entity.Analytics;
@@ -5,7 +7,8 @@ import Shortner.UrlShortner.entity.Url;
 import Shortner.UrlShortner.repository.AnalyticsRepository;
 import Shortner.UrlShortner.repository.UrlRepository;
 import Shortner.UrlShortner.util.UserAgentParser;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +20,10 @@ import java.time.Instant;
  * Operations are executed asynchronously to isolate analytics processing
  * from user redirect request latencies.
  */
-@Slf4j
 @Service
 public class AnalyticsService {
+
+    private static final Logger log = LoggerFactory.getLogger(AnalyticsService.class);
 
     private final AnalyticsRepository analyticsRepository;
     private final UrlRepository urlRepository;

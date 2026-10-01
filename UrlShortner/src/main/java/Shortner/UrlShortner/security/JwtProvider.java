@@ -3,7 +3,8 @@ package Shortner.UrlShortner.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
@@ -18,9 +19,10 @@ import java.util.function.Function;
  * Utility component for generating, parsing, and validating JSON Web Tokens (JWT).
  * Utilizes the modern io.jsonwebtoken (0.12.x) APIs.
  */
-@Slf4j
 @Component
 public class JwtProvider {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtProvider.class);
 
     @Value("${app.jwt.secret}")
     private String jwtSecret;
