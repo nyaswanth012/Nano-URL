@@ -1,7 +1,15 @@
+import os
 from functools import lru_cache
 from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_base_url() -> str:
+    render_url = os.getenv("RENDER_EXTERNAL_URL")
+    if render_url:
+        return f"{render_url.rstrip('/')}/r/"
+    return "http://localhost:8080/r/"
 
 
 class Settings(BaseSettings):
@@ -15,7 +23,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./url_shortener.db"
 
     # Public redirect base URL (must include trailing slash)
-    base_url: str = "http://localhost:8080/r/"
+    base_url: str = _default_base_url()
 
     # JWT configuration (Base64-encoded HS256 secret)
     jwt_secret: str = (
