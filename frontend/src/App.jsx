@@ -208,9 +208,15 @@ export default function App() {
     e.preventDefault();
     if (!longUrl) return;
 
-    // Validate longUrl format
-    const urlPattern = /^(https?|ftp|file):\/\/[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]$/;
-    if (!urlPattern.test(longUrl)) {
+    // Validate longUrl format — accepts any http/https URL including those with
+    // encoded characters (%3A, %2F, etc.), query strings, and hash fragments.
+    try {
+      const parsed = new URL(longUrl);
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+        addToast('Invalid URL format. Include http:// or https://', 'error');
+        return;
+      }
+    } catch {
       addToast('Invalid URL format. Include http:// or https://', 'error');
       return;
     }
@@ -536,7 +542,7 @@ export default function App() {
                 </div>
                 <h3 className="feature-card-title">Instant Redirection</h3>
                 <p className="feature-card-desc">
-                  Powered by a Spring Boot redirect engine capturing client parameters asynchronously, ensuring redirections happen in milliseconds.
+                  Powered by a Python FastAPI redirect engine capturing client parameters asynchronously, ensuring redirections happen in milliseconds.
                 </p>
               </div>
 
@@ -819,7 +825,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="main-footer">
-        <div>© 2026 NanoUrl Shortener Console. Built with React & Spring Boot. All rights reserved.</div>
+        <div>© 2026 NanoUrl Shortener Console. Built with React & Python (FastAPI). All rights reserved.</div>
       </footer>
 
       {/* Auth Modal (Overlay) */}

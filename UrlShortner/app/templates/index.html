@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NanoUrl — Python URL Shortener</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <div class="glow-spot-1"></div>
+    <div class="glow-spot-2"></div>
+
+    <!-- Navbar -->
+    <header class="navbar-wrapper">
+      <div class="navbar">
+        <a href="#" id="logoBtn" class="logo-group">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </div>
+          <span>NanoUrl</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+          <a href="#features" class="nav-link" data-nav="landing">Features</a>
+          <a href="/docs" class="nav-link" target="_blank" rel="noopener noreferrer">API Docs</a>
+          <button type="button" class="nav-link nav-btn hidden" id="navDashboardBtn">Dashboard</button>
+          <button type="button" class="nav-link nav-btn hidden" id="navAdminBtn">Admin Console</button>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" id="themeToggle" class="btn-icon" title="Toggle Theme">🌙</button>
+          <button type="button" id="signInBtn" class="btn btn-primary">Sign In</button>
+          <button type="button" id="signOutBtn" class="btn btn-secondary hidden">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LANDING VIEW -->
+    <main id="landingView" class="view-section">
+      <section class="hero-wrapper">
+        <div class="hero-badge">★ Free Unlimited Public Shortening · FastAPI Edition</div>
+        <h1 class="hero-title">
+          Shorten links. <span class="title-gradient">Expand influence.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Paste long destination links, customize short aliases, and set expirations with our Python &amp; FastAPI URL redirect console.
+        </p>
+
+        <div class="main-input-card pulse-glow">
+          <form id="publicShortenForm">
+            <div class="shorten-form-group">
+              <div class="input-field-wrapper">
+                <input
+                  type="text"
+                  id="publicLongUrl"
+                  class="text-input"
+                  placeholder="Paste your long link here (e.g. https://example.com/page)..."
+                  required
+                />
+              </div>
+              <button type="submit" id="publicShortenBtn" class="btn btn-primary btn-lg">
+                Shorten Link →
+              </button>
+            </div>
+
+            <button type="button" id="togglePublicOptions" class="optional-configs-toggle">
+              ⚙ <span>Show advanced settings (Alias &amp; Expiry)</span>
+            </button>
+
+            <div id="publicOptions" class="optional-configs hidden">
+              <div class="config-group">
+                <label class="config-label" for="publicAlias">Custom Alias</label>
+                <input type="text" id="publicAlias" class="config-input" placeholder="e.g. custom-link" />
+              </div>
+              <div class="config-group">
+                <label class="config-label" for="publicExpiry">Expiry Date</label>
+                <input type="datetime-local" id="publicExpiry" class="config-input" />
+              </div>
+            </div>
+          </form>
+
+          <div id="publicResult" class="result-box hidden">
+            <div class="result-content">
+              <div class="result-title">Short link is ready!</div>
+              <a id="publicResultLink" href="#" target="_blank" rel="noopener noreferrer" class="result-link"></a>
+              <div class="result-sub">Redirecting to: <code id="publicResultTarget"></code></div>
+            </div>
+            <button type="button" id="publicCopyBtn" class="btn btn-secondary">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="features-container">
+        <h2 class="features-heading">Built for speed. Optimized for tracking.</h2>
+        <div class="features-grid-3">
+          <div class="feature-item-card">
+            <div class="feature-icon-box">⚡</div>
+            <h3 class="feature-card-title">Instant Redirection</h3>
+            <p class="feature-card-desc">
+              Powered by FastAPI and background analytics tasks capturing client metadata asynchronously so redirects respond in milliseconds.
+            </p>
+          </div>
+          <div class="feature-item-card">
+            <div class="feature-icon-box">🛡</div>
+            <h3 class="feature-card-title">Secured Accounts</h3>
+            <p class="feature-card-desc">
+              Dual-token JWT authentication (short-lived HS256 access tokens + rotating refresh tokens) with bcrypt password hashing.
+            </p>
+          </div>
+          <div class="feature-item-card">
+            <div class="feature-icon-box">📊</div>
+            <h3 class="feature-card-title">Realtime Analytics</h3>
+            <p class="feature-card-desc">
+              Track click counts, browsers, operating systems, device types, expiration dates, and manage your links from one console.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- DASHBOARD VIEW -->
+    <main id="dashboardView" class="dashboard-container view-section hidden">
+      <div class="dashboard-header">
+        <div class="dashboard-user-greeting">
+          <h2>Workspace Console</h2>
+          <p>Signed in as <strong id="userEmailDisplay" class="accent-text"></strong></p>
+        </div>
+        <button type="button" id="backHomeBtn" class="btn btn-secondary">← Back to Home</button>
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🔗</div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotalUrls">0</span>
+            <span class="stat-label">Total URLs</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotalClicks">0</span>
+            <span class="stat-label">Total Clicks</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✓</div>
+          <div class="stat-info">
+            <span class="stat-value" id="statAvgClicks">0</span>
+            <span class="stat-label">Avg. Clicks/Link</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <div class="content-card">
+          <h3 class="card-title mb-18">Create New Short URL</h3>
+          <form id="dashShortenForm">
+            <div class="shorten-form-group">
+              <div class="input-field-wrapper">
+                <input
+                  type="text"
+                  id="dashLongUrl"
+                  class="text-input"
+                  placeholder="Destination Long URL (e.g. https://mysite.com/deep/page)..."
+                  required
+                />
+              </div>
+              <button type="submit" id="dashShortenBtn" class="btn btn-primary btn-lg">+ Shorten</button>
+            </div>
+            <div class="optional-configs no-border">
+              <div class="config-group">
+                <label class="config-label" for="dashAlias">Custom Alias (Optional)</label>
+                <input type="text" id="dashAlias" class="config-input" placeholder="e.g. workspace-doc" />
+              </div>
+              <div class="config-group">
+                <label class="config-label" for="dashExpiry">Expiration Date (Optional)</label>
+                <input type="datetime-local" id="dashExpiry" class="config-input" />
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="content-card">
+          <div class="card-header-actions">
+            <h3 class="card-title">Your Shortened URLs (<span id="urlCountLabel">0</span>)</h3>
+            <div class="search-filter-row">
+              <input type="text" id="searchInput" class="text-input compact" placeholder="Search links..." />
+            </div>
+          </div>
+
+          <div id="urlList" class="url-list"></div>
+
+          <div id="pagination" class="pagination hidden">
+            <button type="button" id="prevPageBtn" class="btn-icon">←</button>
+            <span class="page-num" id="pageIndicator">Page 1 of 1</span>
+            <button type="button" id="nextPageBtn" class="btn-icon">→</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ADMIN CONSOLE VIEW -->
+    <main id="adminView" class="dashboard-container view-section hidden">
+      <div class="dashboard-header">
+        <div class="dashboard-user-greeting">
+          <h2>Admin Console</h2>
+          <p>Platform-wide metrics and user moderation</p>
+        </div>
+        <button type="button" id="adminBackBtn" class="btn btn-secondary">← Workspace</button>
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminTotalUsers">0</span>
+            <span class="stat-label">Total Users</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔗</div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminTotalUrls">0</span>
+            <span class="stat-label">Total URLs</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminTotalClicks">0</span>
+            <span class="stat-label">Total Clicks</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="features-grid-3 mt-0">
+        <div class="content-card">
+          <h3 class="card-title mb-18">Browsers</h3>
+          <div id="distBrowsers" class="dist-list"></div>
+        </div>
+        <div class="content-card">
+          <h3 class="card-title mb-18">Operating Systems</h3>
+          <div id="distOs" class="dist-list"></div>
+        </div>
+        <div class="content-card">
+          <h3 class="card-title mb-18">Devices</h3>
+          <div id="distDevices" class="dist-list"></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3 class="card-title mb-18">Registered Users</h3>
+        <div id="adminUsersList" class="url-list"></div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+      <div>© 2026 NanoUrl Shortener Console. Built with Python, FastAPI &amp; SQLAlchemy.</div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authOverlay" class="auth-overlay hidden">
+      <div class="auth-modal">
+        <button type="button" id="authCloseBtn" class="btn-icon auth-close">✕</button>
+        <div class="auth-header">
+          <h3 class="auth-title" id="authTitle">Welcome Back</h3>
+          <p class="auth-desc" id="authDesc">Access your shortener dashboard console</p>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <div class="auth-input-group">
+            <label class="config-label" for="authEmail">Email Address</label>
+            <input type="email" id="authEmail" class="text-input compact" placeholder="name@company.com" required />
+          </div>
+          <div class="auth-input-group">
+            <label class="config-label" for="authPassword">Password</label>
+            <input type="password" id="authPassword" class="text-input compact" placeholder="Enter password..." required />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-center">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+          <span id="authSwitchText">Don't have an account?</span>
+          <button type="button" id="authSwitchBtn" class="auth-footer-btn">Create one now</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

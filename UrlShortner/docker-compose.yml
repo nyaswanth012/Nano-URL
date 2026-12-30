@@ -1,17 +1,14 @@
-version: '3.8'
-
 services:
   mysql:
     image: mysql:8.0
     container_name: url_shortener_db
     environment:
       MYSQL_DATABASE: url_shortener
-      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-    # Enforces database startup checks to prevent connection failure during boot.
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -28,14 +25,11 @@ services:
 
   app:
     build: .
-    container_name: url_shortener_app
+    container_name: url_shortener_python_app
     ports:
       - "8080:8080"
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/url_shortener?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      DB_USERNAME: root
-      DB_PASSWORD: ""
-      DB_DRIVER: com.mysql.cj.jdbc.Driver
+      DATABASE_URL: mysql+pymysql://root:@mysql:3306/url_shortener
       BASE_URL: http://localhost:8080/r/
       JWT_SECRET: MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=
     depends_on:
